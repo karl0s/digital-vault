@@ -302,6 +302,6 @@ and pinch-zoom in the viewer, now with the swipe beside it.
 | The test scripts (Playwright) and page builders | `evidence/mobile/scripts/` | `~/VaultShots/reports/mobile-audit/scripts/` |
 | The measurements (walkthrough log, mockups, search battery) | `evidence/mobile/data/` | `~/VaultShots/reports/mobile-audit/*.json` |
 | The personas and participants | `docs/ux-research/01`, `02` | — |
-| The code | commits `c89e24ea` (audit), `7bb529da` (search), `48081459` (drawer), `d0073287` (the rest), `80a2ec0e` (docs), then this archive; branch `mobile-audit` kept | — |
+| The code | commits `c89e24ea` (audit), `7bb529da` (search), `48081459` (drawer), `d0073287` (the rest), `80a2ec0e` (docs), then this archive; branch `mobile-audit` deleted once merged (2026-11-15) | — |
 | Swiping the stills (2026-11-13): page, recording, screenshots, results, scripts | `evidence/mobile/swipe/` | `~/VaultShots/reports/viewer-swipe.html` |
 | The swipe's code | commit `9a67fa5c`, `src/hooks/useSwipePager.ts` | — |

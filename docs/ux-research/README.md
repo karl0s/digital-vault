@@ -13,6 +13,8 @@ How experienced live-video traders are likely to use The Vault, and what to fix 
 | [07-mobile-case-study.md](07-mobile-case-study.md) | **Case study notes** for the mobile work: the brief and plan word for word, the owner's decisions, method, results, problems met while building, and where every asset is kept |
 | [evidence/](evidence/) | Screenshots from the pilot run, referenced by the report |
 | [evidence/mobile/](evidence/mobile/) | The mobile audit's pictures; `report/` the audit report and the before/after page (HTML, with their screenshots); `scripts/` the Playwright scripts; `data/` the measurements |
+| [evidence/mobile/swipe/](evidence/mobile/swipe/) | **Follow-up (2026-11-13):** swiping between the stills in the image viewer — the page shown to the owner, its recording, screenshots, results and scripts |
+| [browse-redesign-spec.md](browse-redesign-spec.md) | **Design history (2026-10-05):** the Browse design as specified before the build, superseded on 2026-10-13; kept for its reasoning (moved here from `docs/` on 2026-11-15) |
 
 The pilot was a scripted walkthrough, not real people. Confirm the findings by running the
 sessions in 04.

@@ -33,7 +33,7 @@ interface YearRangePopoverProps {
  * the collection grows. Nothing becomes unreachable: the brush and the From/To
  * inputs still cover every year in the data.
  */
-export const MIN_DECADE_SHOWS = 5;
+const MIN_DECADE_SHOWS = 5;
 
 /** The decades worth a chip; shared with the phone's filter sheet. */
 export function decadesWithin(bins: YearBin[], minYear: number, maxYear: number): number[] {

@@ -33,11 +33,9 @@ src/
   search/               ← searchIndex.ts (MiniSearch, field prefixes; free text grouped artist/show/song, Did you mean), facets.ts (filter, count, sort)
 styles/globals.css      ← Tailwind entry, global CSS and the breakpoints (imported by main.tsx)
 dist/                   ← BUILD OUTPUT — never commit this, CI owns it
-data-pipeline/          ← historical drive-scan scripts and CSVs (see Data pipeline)
 docs/
   frontend.md           ← front-end architecture and UI patterns — read before any UI change
-  browse-redesign-spec.md ← the Browse design and how the build departs from it
-  ux-research/          ← trader persona, participants, journeys, test plan, findings report (2026-10-16), mobile audit and its case study notes (2026-11-08; evidence/mobile/ keeps the reports, scripts and screenshots — never delete)
+  ux-research/          ← trader persona, participants, journeys, test plan, findings report (2026-10-16), mobile audit and its case study notes (2026-11-08; evidence/mobile/ keeps the reports, scripts and screenshots — never delete), and the Browse design spec of 2026-10-05 (browse-redesign-spec.md, superseded — design history)
 tools/
   add-temp-images.py    ← temp-images → slots + manifest, verified (see Temp images workflow)
   show-editor/          ← Karl's metadata editor; build.py renders index.html (gitignored)
@@ -45,12 +43,8 @@ tools/
   missing-setlists/     ← every show with no setlist + twins that have one; build.py renders ~/VaultShots/reports/missing-setlists.html
   setlist-research/     ← the web research for shows with no setlist: report.py renders ~/VaultShots/reports/setlists-report.html (info files, twins, the checklist), review.py renders setlist-research.html (agents' results, add or leave); apply_report.py / apply_review.py write Karl's picks
   taper-redaction/      ← removes tapers' names, contacts and links from shows.json; apply.mjs captures them to private/ first (see Tapers are never named)
-  date-precision/       ← shows dated the 1st of a month: build.py renders ~/VaultShots/reports/date-precision.html (real date or month only?); apply.py writes Karl's pasted picks; research.py reviews and applies dates researched online
   drive-scan/           ← reads each record's own files on Live Music (scan.py, hashfind.py), reviews (page.py, sizes.py) and adds the specs (apply.py); read-only on the drive
   broadcaster/          ← drafts each pro-shot record's channel from its own sidecar, folder or programme, beside every still for the logo (build.py → ~/VaultShots/reports/broadcaster.html); apply.py writes Karl's picks
-  lineage/              ← lineage chains (->, >, →) in a show's own sidecar text that its Lineage lacks or has cut off: build.py renders ~/VaultShots/reports/lineage.html; apply.py writes Karl's picks
-  generation/           ← shows whose sidecar has a Generation section and no Generation: build.py renders ~/VaultShots/reports/generation.html (a label read off the chain's markers); apply.py writes Karl's picks
-  source-review/        ← records with no RecordingType: build.py renders ~/VaultShots/reports/source-review.html (two stills and a clue each); apply.py writes Karl's pasted picks
   favicon/              ← build.py writes public/favicon.svg, favicon.ico and apple-touch-icon.png: the wordmark's V and glow (owner's pick, 2026-11-06; _playground/branding/logo.md)
 scripts/
   health-check.py       ← integrity validator (pre-push hook, and the deploy)
@@ -66,11 +60,9 @@ scripts/
   collection-at-launch.json ← the ShowIDs before AddedOn began (2026-10-16): no AddedOn needed
   check-taper.mjs       ← blocks tapers' names, contacts, links and tracker names in shows.json (run by the health check)
   taper-names.sha1.json ← hashes of known handles, for check-taper.mjs (the names themselves stay in private/)
-private/                ← Karl's own records, gitignored, never committed: taper contacts captured before redaction
+private/                ← Karl's own records, gitignored, never committed: taper contacts captured before redaction, the original drive scans (data-pipeline-scans/)
 _playground/            ← dev-only UI experiments, never imported by the live app
   branding/             ← logo and typographic effect experiments
-  grid/                 ← card layout and filter chip experiments
-  proximity/            ← cursor-proximity hover experiments
 .claude/skills/         ← concert-screenshots, va-masters (tracked); the rest are local only
 .claude/commands/       ← /shots and /picks (screenshot runs)
 ```
@@ -151,7 +143,7 @@ Flat JSON array of show objects. Key fields:
 | `Hidden` | `"Yes"` or absent | Keeps the record in `shows.json` but off the site (filtered in `src/hooks/useShows.ts`). For two records of one recording where only one should show: set `DuplicateOf` to the shown record and say why in `PrivateNotes`. `DuplicateOf` alone does **not** hide (Jay-Z and Jack White carry it and are meant to show) |
 | `ParentShowID` | ShowID or absent | Set on a record cut from a multi-artist **master** recording (festival broadcast, talk-show compilation). The drawer links to the master ("Part of …"); the master's drawer lists its records under "On this recording". One level only; the master must not be hidden. Checked by the health check |
 | `SegmentStart` / `SegmentEnd` | `H:MM:SS` | Where that linked record sits on the master's timeline. Always set together with `ParentShowID` |
-| `Lineage` / `Generation` | string or absent | **Public.** The transfer chain (`TV > VHS(1) > DVDR`, two chains joined with ` \| `) and the copy's generation (`Master`, `1st Gen`, `2nd Gen`), from the show's own sidecar, never naming a taper (*Tapers are never named*). Chains the first scan missed were added on review, 2026-10-18/19 (`tools/lineage`, `tools/generation`) |
+| `Lineage` / `Generation` | string or absent | **Public.** The transfer chain (`TV > VHS(1) > DVDR`, two chains joined with ` \| `) and the copy's generation (`Master`, `1st Gen`, `2nd Gen`), from the show's own sidecar, never naming a taper (*Tapers are never named*). Chains the first scan missed were added on review, 2026-10-18/19 (the review tools were removed 2026-11-15; git history has them). A new record takes both from its own sidecar when it is written |
 | `DatePrecision` | `"month"`, `"day"`, `"year"` or absent | How much of `ShowDate` is known where its convention can't tell — see *ShowDate* below |
 | `Broadcaster` | string or absent | The channel a pro-shot recording came from, as traders name it ("BBC Three", "WDR", "NBC"). Drafted from the record's own sidecar, folder name, programme or private notes and confirmed by the owner, or typed by the owner from the channel's logo on the stills (`tools/broadcaster`, 2026-10-18). A record he left blank says so in `PrivateNotes`, and the review never asks again. Shown with the source ("Pro-shot · BBC Three") |
 | `FrameRate`, `ScanType`, `VideoKbps`, `AudioKbps`, `AudioTracks`, `DiscType`, `Menu`, `Chapters`, `ShowSizeHuman` | strings or absent | Read from the record's own files by the drive scan (`tools/drive-scan`, 2026-10-18; added, never overwriting). Bitrates are averages from size and length; `Chapters` only where the record is its titleset's whole programme; `ShowSizeHuman` only where the files are its own, in `TotalSizeHuman`'s units (binary, "GB"). Re-run: `scan.py` → `page.py` (review) → `apply.py` |
@@ -374,11 +366,11 @@ rename the image files, update the manifest key, clear the Note.
 - **Add by explicit path, never by directory, never with `-f`** (the old `git add -f public/`
   habit re-committed `public/.DS_Store`).
 - Git ignores `dist/`, `public/images/temp-images/`, `tools/show-editor/index.html`, `private/`,
-  the data-pipeline's CSV/JSON/PDF outputs, `.claude/settings.local.json`, and every `.claude/skills/` folder except `concert-screenshots/`
+  `.claude/settings.local.json`, and every `.claude/skills/` folder except `concert-screenshots/`
   and `va-masters/` (the design skills are local). `_playground/` is tracked but never shipped.
 - **Tailwind v4 reads class names from every file git does not ignore.** A tracked folder that is
   not the site must be excluded in `styles/globals.css` with `@source not` (as `public/`,
-  `_playground/`, `.claude/`, `docs/`, `data-pipeline/`, `scripts/`, `tools/` and the two
+  `_playground/`, `.claude/`, `docs/`, `scripts/`, `tools/` and the two
   Markdown files at the root are), or its words become production CSS.
 - GitHub occasionally returns `HTTP 408` on push; the commit is fine — retry `git push origin main`.
 
@@ -469,8 +461,8 @@ scan for duplicates whenever you edit any of these fields.
   for a placeholder (a New Year's Day show) → `"DatePrecision": "day"`. Without the field,
   `YYYY-01-01` means the year alone and any other date the day (`datePrecision` in
   `src/lib/specs.ts`; the site shows "2001", "May 2001 (day unknown)"). The health check blocks a
-  `DatePrecision` that disagrees with its date. Undecided 1sts of the month are on
-  `tools/date-precision` (F7, 2026-10-17).
+  `DatePrecision` that disagrees with its date. The collection's 1sts of the month were reviewed
+  on 2026-10-17 (F7).
 - Compilations, documentaries, rockumentaries and TV-only specials with no air/performance date → `""`.
   A compilation's name goes in `Title`; the site then says "Compilation", not "Undated".
 
@@ -572,25 +564,18 @@ divider, not a song.
 
 ---
 
-## Data pipeline
+## The original drive scans
 
-`data-pipeline/` holds the numbered scripts that scanned the original hard drives:
+The collection was first catalogued in Oct–Nov 2025 by scripts that scanned the original hard
+drives and merged their CSVs into the first `shows.json`. The scripts were removed on 2026-11-15
+and are in git history (`data-pipeline/`). Their CSVs hold every sidecar's raw text, tapers'
+contacts included, so they were never in git: they are kept in `private/data-pipeline-scans/`.
+Do not edit them, and **never copy their output over `public/shows.json`**, which has been
+corrected by hand record by record since. New shows arrive through the Downloads intake (the
+`concert-screenshots` skill, §13b), and `tools/drive-scan` reads each record's own files on Live
+Music.
 
-```
-01_scan_hd_shows/     catalog_shows_v3_1.py — scans a drive, outputs CSV + checksums
-04_merge_hd_csvs_identify_duplicates/     merge_catalogs_safe.py — merges multiple drive CSVs
-05_merge_csvs/        enrichment scripts
-07_merge_csvs_create_single_master/  merge_drives_master.py
-08_final_create_master_CSV/          final merge → shows.json
-```
-
-**Its CSVs are historical archives — do not edit them. They are not in git** (2026-10-16: they hold
-every sidecar's raw text, tapers' contacts included); they stay on disk, ignored. `public/shows.json` has been corrected by
-hand record by record since; **never copy the pipeline's output over it** (the summary in
-`data-pipeline/README/` says to; it is superseded). The pipeline reruns only when a new drive is
-added, and that workflow is not finalised.
-
-**The scanner reads every folder it is pointed at, music or not, and pastes text from any file it
+**A scanner reads every folder it is pointed at, music or not, and pastes text from any file it
 finds — and the repo is public.** The Big Daddy scan walked a PC backup (`Karls PC before it dies/`)
 and committed text from Karl's personal documents; on 2026-10-07 those 19 rows were purged from
 every commit and force-pushed. Before committing any scan output, check its folder paths and Notes
@@ -606,9 +591,8 @@ history and `private/folderpaths-2026-11-01.json`). The 21 whose files could not
 their old path; the tools still resolve folders by name and content hash, so those work as before.
 Shows added from `~/Downloads` before the owner moves them carry the path they are expected at
 (`/Volumes/Live Music/<file name>`); after the move, find each file by exact size and correct
-`FolderPath`, `FolderName` and `RepVideoFiles` (a loose file's name is all three). Not with
-`fix_paths.py` as it stands: it overwrites split records' distinct `FolderName`s and sets
-`MasterDriveName` to Live Music.
+`FolderPath`, `FolderName` and `RepVideoFiles` (a loose file's name is all three), by hand: never
+change `MasterDriveName`, and keep split records' distinct `FolderName`s.
 
 ---
 
@@ -629,7 +613,7 @@ Research rules:
   at where to look; it never counts toward the two.
 - With one source, or a conflict, leave the field unchanged and tell the owner.
 - **One exception, not a precedent:** for the 2026-10-17 date-precision research the owner said
-  one fetched source per date was enough (`tools/date-precision/research.py`). Every other field,
+  one fetched source per date was enough. Every other field,
   and any new research, still needs two.
 
 Workflow: scan the artist's records → research → present **all** proposed changes as one numbered

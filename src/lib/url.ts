@@ -15,7 +15,7 @@
  * Query params on the root path, not path segments: GitHub Pages has no SPA
  * fallback, so /browse/1990s would 404 before any JS runs. (The build's
  * 404.html only forwards old show links, scripts/show-pages.ts; the site's
- * state stays in the query.) See docs/browse-redesign-spec.md.
+ * state stays in the query.) See docs/ux-research/browse-redesign-spec.md.
  */
 
 import { SPEC_FACETS, SPEC_FACET_KEYS } from './specFilters';
@@ -165,7 +165,7 @@ function uniqueSorted(values: string[]): string[] {
  * opening a show is not a filter, and a shared link opens the show over the
  * whole collection. ShowIDs are 12 hex characters; anything else is ignored.
  */
-export const SHOW_PARAM = 'show';
+const SHOW_PARAM = 'show';
 const SHOW_ID = /^[0-9a-f]{12}$/;
 
 export function readShowParam(search: string): string | null {

@@ -3,7 +3,7 @@
     python3 tools/drive-scan/hashfind.py      # then: python3 tools/drive-scan/scan.py --resume --refind
 
 A record's ChecksumSHA1 is the SHA1 of its RepVideoFiles, in order, as the catalogue hashed them
-(data-pipeline/01_scan_hd_shows: sha1_of_files_in_order). For each record still not found, every
+(the original scan's sha1_of_files_in_order: data-pipeline/01_scan_hd_shows in git history). For each record still not found, every
 folder on the drive whose name carries the artist (or its initials) and holds those same relative
 files is hashed until one matches. A match is proof: same bytes, whatever the folder is called now.
 Writes ~/VaultShots/drive-scan/hashfound.json: {ShowID: folder}. Slow only where it hashes (about

@@ -25,7 +25,7 @@ export const BADGE_DAYS = 90;
 const DAY = 86_400_000;
 
 /** Days since the record was added; null for the collection at launch. */
-export function daysSinceAdded(show: Pick<Show, 'AddedOn'>, now = Date.now()): number | null {
+function daysSinceAdded(show: Pick<Show, 'AddedOn'>, now = Date.now()): number | null {
   if (!show.AddedOn || !/^\d{4}-\d{2}-\d{2}$/.test(show.AddedOn)) return null;
   return Math.floor((now - Date.parse(`${show.AddedOn}T00:00:00Z`)) / DAY);
 }

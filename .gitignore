@@ -122,7 +122,7 @@ storybook-static
 tmp/
 temp/
 
-# Python (for data-pipeline)
+# Python (the tools and scripts)
 __pycache__/
 *.py[cod]
 *$py.class
@@ -137,14 +137,6 @@ venv.bak/
 *.egg-info/
 dist/
 *.egg
-
-# Data pipeline outputs (keep scripts, ignore generated data)
-data-pipeline/**/*.csv
-data-pipeline/**/*.json
-data-pipeline/**/*.jsonl
-data-pipeline/**/*.pdf
-data-pipeline/**/*.numbers
-!data-pipeline/README/
 
 # Keep public/images and public/shows.json (these are needed)
 # But ignore if they're generated

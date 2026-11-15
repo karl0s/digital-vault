@@ -52,7 +52,7 @@ function filterEvent(show: Show): string {
   return EVENT_GROUPS[event] ?? event;
 }
 
-export function deriveShow(show: Show): DerivedShow {
+function deriveShow(show: Show): DerivedShow {
   const date = (show.ShowDate || '').trim();
   return {
     show,

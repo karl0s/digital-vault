@@ -1005,9 +1005,9 @@ separable at file level").
   --resume` (reads only records not scanned yet), `python3 tools/drive-scan/page.py` (review), then
   `python3 tools/drive-scan/apply.py --apply` — new fields only, never an existing value (CLAUDE.md →
   the drive-scan fields). A pro-shot record whose sidecar names its channel can take `Broadcaster`
-  from `tools/broadcaster`; a sidecar's lineage chain and Generation section go on review with
-  `tools/lineage/build.py` and `tools/generation/build.py` (then the taper check: a new chain can
-  trip it on a tool's name — CLAUDE.md → Tapers are never named).
+  from `tools/broadcaster`; a sidecar's lineage chain and Generation section go into `Lineage` and
+  `Generation` word for word as the record is written (CLAUDE.md → the data model), then the taper
+  check: a new chain can trip it on a tool's name (CLAUDE.md → Tapers are never named).
 - Set `ContentType`: `"Documentary"` when half or more of **that titleset's** runtime is people talking
   or narration over footage (interviews, making-of, behind-the-scenes, Cribs-style tours,
   rockumentaries, TV biographies), otherwise absent. Storytellers, Unplugged and concert films with
@@ -1281,9 +1281,8 @@ differences:
    `AddedOn` today; specs from the file (`VideoKbps` from the video packets, `ScanType` by idet).
    `PrivateNotes` says it was catalogued from Downloads. After the move, find the file on Live
    Music by exact size (six of the first twenty landed under a different name) and correct
-   `FolderPath`, `FolderName` and `RepVideoFiles` together — the ShowID stays. Not with
-   `fix_paths.py`: it also rewrites split records' `FolderName`s and `MasterDriveName`
-   (CLAUDE.md → Drives). **A rename in Downloads** (the owner asked for the R.E.M. MakeMKV titles,
+   `FolderPath`, `FolderName` and `RepVideoFiles` together — the ShowID stays, and
+   `MasterDriveName` never changes (CLAUDE.md → Drives). **A rename in Downloads** (the owner asked for the R.E.M. MakeMKV titles,
    2026-11-05) is the same: match each file to its record by exact size, rename without clobbering,
    update the three fields together, keep the ShowID. Name in the drive's own style,
    `Artist - YYYY-MM-DD Event[, Venue]` (the artist as the drive spells it: `R.E.M.`), outtakes
@@ -1614,7 +1613,6 @@ python3 doc_sweep.py <ShowID> [...]           # 48-frame sweep for the Documenta
 python3 find_multishow.py / titlesets.py / identify_titlesets.py / titleset_checksums.py   # §10b
 python3 reconcile.py                          # records vs the drive -> data/reconcile.json
 python3 find_undocumented.py                  # folders with no record, matched on SIZE not name
-python3 fix_paths.py                          # repair FolderPath after a drive remount
 python3 check_report_links.py                 # every report's images resolve
 ./sync_skill_copies.sh "<msg>"                # refresh the repo's copies; commit ~/VaultShots
 ```
@@ -1626,7 +1624,7 @@ Working files live in `~/VaultShots/data/` — `state.json`, `picks.json`, `spli
 **Paths are hard-coded to this machine** — in `shots.py` (`HD_ROOT`, `REPO`, `HOME`, `DEDUPE_DB`), and
 `/Users/ko/...`, `~/Desktop/Projects/the-vault` or `/Volumes/Live Music` in most other scripts
 (`preflight.py`, `scout.sh`, `promote.py`, `aspect_ab.py`, `check_overrides.py`, `find_multishow.py`,
-`find_undocumented.py`, `reconcile.py`, `fix_paths.py`, `titleset_checksums.py`, `doc_sweep.py`,
+`find_undocumented.py`, `reconcile.py`, `titleset_checksums.py`, `doc_sweep.py`,
 `bp.py`). Moving the collection or the repo means finding them all:
 
 ```bash

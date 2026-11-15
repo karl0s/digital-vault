@@ -8,7 +8,7 @@
  * scroll calls the app makes so every path honours it.
  */
 
-export function prefersReducedMotion(): boolean {
+function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -41,11 +41,4 @@ export function jumpToY(top: number): void {
 /** A scrolling element back to its top: the docked drawer header uses it. */
 export function scrollContainerToTop(el: Element | null | undefined): void {
   el?.scrollTo({ top: 0, behavior: behavior() });
-}
-
-export function scrollIntoView(
-  el: Element | null | undefined,
-  block: ScrollLogicalPosition = 'start',
-): void {
-  el?.scrollIntoView({ behavior: behavior(), block });
 }

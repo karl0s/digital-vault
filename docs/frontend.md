@@ -33,8 +33,7 @@ it, and the phone layout runs to 767px. JavaScript mirrors `md` in one place, `S
 
 ## Browse architecture
 
-Design reasoning, and where the build departs from it: `docs/browse-redesign-spec.md`. What a
-change must not break:
+What a change must not break:
 
 **One page** (owner, 2026-10-13). No sidebar, no top bar, no Artists destination, no type filter.
 `App.tsx` renders: the `HeroSearch` masthead (collapses to zero height while anything filters), the

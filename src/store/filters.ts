@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import {
-  DEFAULT_SORT,
   EMPTY_FILTERS,
   FACET_KEYS,
   FacetKey,
@@ -226,4 +225,3 @@ export function selectFilterState(s: FilterState): FilterState {
   };
 }
 
-export { DEFAULT_SORT };

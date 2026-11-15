@@ -111,7 +111,7 @@ export function FacetPopover({
             className={cn(
               'max-h-[min(26rem,60dvh)] w-[17rem] overflow-hidden rounded-xl border border-white/10',
               'bg-[#1f1f1f] shadow-2xl shadow-black/60 outline-none',
-              // Scale from the trigger, never from scale(0) — see docs/browse-redesign-spec.md.
+              // Scale from the trigger, never from scale(0) — see docs/ux-research/browse-redesign-spec.md.
               'origin-[var(--transform-origin)] transition-[opacity,transform] duration-150 ease-out',
               'data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0',
               'data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0',

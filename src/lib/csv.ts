@@ -57,13 +57,13 @@ function cell(value: string | number): string {
   return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
-export function showsCsv(shows: Show[]): string {
+function showsCsv(shows: Show[]): string {
   const rows = [COLUMNS.map(([name]) => name), ...shows.map(show => COLUMNS.map(([, get]) => get(show)))];
   return '﻿' + rows.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
 /** "the-vault-pearl-jam-2026-10-16.csv": what the list is, and when it was taken. */
-export function csvFilename(description: string): string {
+function csvFilename(description: string): string {
   const today = new Date().toISOString().slice(0, 10);
   const what = slugify(description).slice(0, 60).replace(/-+$/, '') || 'selection';
   return `the-vault-${what}-${today}.csv`;

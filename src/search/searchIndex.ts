@@ -82,7 +82,7 @@ function toSearchDoc(show: Show): SearchDoc {
     tech: techAliases(show),
     // Setlist is indexed so shows can be found by song.
     //
-    // Notes is deliberately NOT indexed. It is largely data-pipeline exhaust
+    // Notes is deliberately NOT indexed. It is largely the original drive scans' exhaust
     // (codec lines, lineage text, filenames) and name-drops other bands,
     // which made it the single largest source of cross-artist contamination.
     // It remains searchable via the explicit "note:" prefix.
@@ -476,7 +476,7 @@ function nameWords(value: string): string[] {
  * offer themselves while a name is still being typed. Names the query starts
  * rank first, then the most shows.
  */
-export function matchArtists(query: string, index: SearchIndex): string[] {
+function matchArtists(query: string, index: SearchIndex): string[] {
   const typed = nameWords(query);
   const joined = typed.join('');
   if (joined.length < 2) return [];
@@ -544,7 +544,7 @@ function distanceToWord(typed: string, word: string): number {
  * find "stole"; a name is a short list of known strings, where a near-miss is
  * almost always a typo.
  */
-export function suggestArtists(query: string, index: SearchIndex): string[] {
+function suggestArtists(query: string, index: SearchIndex): string[] {
   const typed = nameWords(query);
   const joined = typed.join('');
   if (joined.length < 4) return [];
