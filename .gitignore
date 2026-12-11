@@ -148,6 +148,22 @@ dist/
 # commit anything here — the repo is public.
 private/
 
+# Guards for a public repo (2026-12-11). None of these has a place in it, so
+# a slip is refused instead of published (files are added by explicit path,
+# never with -f — CLAUDE.md, Git workflow):
+#   scan outputs and databases — the drive scans' CSVs hold every sidecar's raw
+#   text, tapers' contacts included; they live in private/data-pipeline-scans/
+*.csv
+*.sqlite
+*.sqlite3
+*.db
+#   any env file, and keys or certificates
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
 # Show Editor: generated page (rebuild with tools/show-editor/build.py)
 tools/show-editor/index.html
 
