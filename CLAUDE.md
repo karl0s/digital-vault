@@ -30,7 +30,7 @@ src/
   hooks/                ← useShows (data + getNotes + getImageUrl), useBrowseResults, useSearchEngine, useDebounce, useSwipePager (the image viewer's swipe)
   store/filters.ts      ← zustand filter store, synced to the URL
   lib/                  ← url.ts (canonical URL state, EVENT_GROUPS), specs.ts (specs in traders' words: quality, codecs, lengths, dates), specFilters.ts (More filters' options), csv.ts (the results as a spreadsheet), added.ts (what's new), copies.ts (a show's other recordings), layout.ts (the one content width), portraits.ts (artist tile picks), hoverPreload.ts (cards' hover stills), brush.ts, motion.ts, cn.ts
-  search/               ← searchIndex.ts (MiniSearch, field prefixes; free text grouped artist/show/song, Did you mean), facets.ts (filter, count, sort)
+  search/               ← searchIndex.ts (MiniSearch, field prefixes; free text grouped artist/show/song, Did you mean), facets.ts (filter, count, sort), dates.ts (dates as traders type them), aliases.ts (other names a show answers to)
 styles/globals.css      ← Tailwind entry, global CSS and the breakpoints (imported by main.tsx)
 dist/                   ← BUILD OUTPUT — never commit this, CI owns it
 docs/
@@ -182,7 +182,12 @@ Lineage and Generation are published; the people in them are not.
 - The health check blocks a push while any remain (`scripts/check-taper.mjs`: the rules, plus
   hashes of known handles in `scripts/taper-names.sha1.json`, so the repo never states them).
 - Never write a taper's name, email or link into any field, PrivateNotes included, nor into a
-  tracked file, a code comment or a commit message. Write `[taper]`.
+  tracked file, a code comment or a commit message. Write `[taper]`. **The check reads only
+  `shows.json`**: nothing checks a code comment or a commit message, so read your own for names
+  before committing (review of 2026-12-11).
+- **`private/` is closed to the dev server too** (`server.fs.deny` in `vite.config.ts`,
+  2026-12-11): `npm run dev` serves any file under the project root, and answered a request for
+  `private/taper-contacts.md` until then. Keep the entry; never serve the project root another way.
 - Exempt: `FolderName`, `FolderPath`, `RepVideoFiles` — the tools find folders on the drive by
   them — and never published on the site (`PRIVATE` in `scripts/site-data.mjs`).
 - **The rules miss credits written in unusual ways** ("DVD-R by …", "Reauthored by …", "thanks
@@ -368,6 +373,8 @@ rename the image files, update the manifest key, clear the Note.
 - Git ignores `dist/`, `public/images/temp-images/`, `tools/show-editor/index.html`, `private/`,
   `.claude/settings.local.json`, and every `.claude/skills/` folder except `concert-screenshots/`
   and `va-masters/` (the design skills are local). `_playground/` is tracked but never shipped.
+  Since 2026-12-11 it also ignores what has no place in a public repo, so a slip is refused:
+  `*.csv`, `*.sqlite`, `*.db` (scan outputs), `.env.*`, and keys (`*.pem`, `*.key`, `*.p12`).
 - **Tailwind v4 reads class names from every file git does not ignore.** A tracked folder that is
   not the site must be excluded in `styles/globals.css` with `@source not` (as `public/`,
   `_playground/`, `.claude/`, `docs/`, `scripts/`, `tools/` and the two
@@ -569,7 +576,8 @@ divider, not a song.
 The collection was first catalogued in Oct–Nov 2025 by scripts that scanned the original hard
 drives and merged their CSVs into the first `shows.json`. The scripts were removed on 2026-11-15
 and are in git history (`data-pipeline/`). Their CSVs hold every sidecar's raw text, tapers'
-contacts included, so they were never in git: they are kept in `private/data-pipeline-scans/`.
+contacts included: they are kept in `private/data-pipeline-scans/`, untracked since 2026-10-16,
+and git ignores every `*.csv` (2026-12-11).
 Do not edit them, and **never copy their output over `public/shows.json`**, which has been
 corrected by hand record by record since. New shows arrive through the Downloads intake (the
 `concert-screenshots` skill, §13b), and `tools/drive-scan` reads each record's own files on Live
@@ -675,6 +683,13 @@ check:perf` (part of `npm run check`) enforces every rule not marked (unchecked)
 - **No `content-visibility` on cards** (unchecked) — rejected three ways: on the button it clips
   the hover zoom and shadow; on the image it delays lazy loading so cards scroll in blank; on the
   overlays it made fast scrolling choppier.
+- **No preload of the show data, and the search index stays in the first render** (unchecked) —
+  both tried on 2026-12-11 and rejected on the numbers (phone profile: 390 px, fast 4G, 4x CPU;
+  medians of 3, twice over). `<link rel="preload" as="fetch">` for `shows-lite.json` and the
+  manifest: the data shares the line with the JavaScript, so first paint went 0.70 → 0.92 s for
+  cards under 0.1 s sooner. Building the MiniSearch index when idle rather than in the first render (it
+  costs ~90 ms on a laptop, ~360 ms at 4x): cards 0.4 s sooner at 4x, but the largest image no
+  sooner (the idle build seems to land while the first images paint), and nothing a laptop shows.
 
 **Measure before and after** any change to cards, grids, the drawer or image loading:
 
@@ -688,6 +703,16 @@ Single runs swing widely, so compare medians, never one run against one. The scr
 Playwright's headless shell from `~/Library/Caches/ms-playwright/` (Chrome.app will not start
 headless from a sandboxed shell). Still open: virtualising Browse, only if a real phone stutters
 (it costs in-page Cmd+F).
+
+**Page load, measured on the live site (2026-12-11, cold cache, the review that found nothing
+worth changing).** Laptop, 1440 px, no throttle: first paint 0.35 s, the first cards' images in
+by 0.6–0.7 s, largest paint 1.2–1.9 s (the stills fade in). Phone profile as above: first paint
+0.85 s, largest paint 3.2 s on the landing and 4.4 s with all 1,277 cards. A first visit downloads
+178 KB of JavaScript, 12 KB of CSS, 405 KB of data (the list 198, notes 173, manifest 34; all
+gzipped) and 86 KB of fonts, then ~35 KB a card: 1.1 MB on a phone's landing, 1.5 MB on a
+laptop's. GitHub Pages caches everything for ten minutes and no longer; that is not ours to set.
+One shift is left, its cause not traced: on a link straight to results, the results block moves
+up ~280 px once as the data arrives (layout shift 0.14 on a laptop, under 0.06 on a phone).
 
 ---
 
