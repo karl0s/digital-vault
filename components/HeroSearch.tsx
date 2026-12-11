@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { HalationLogo } from './logos/HalationLogo';
+import { ThermalLogo } from './logos/ThermalLogo';
 
 interface HeroSearchProps {
   /** Collapses the block to zero height while a search or filter is active. */
@@ -65,7 +65,10 @@ export function HeroSearch({ isSearching = false, instant = false, summary }: He
           >
             {/* 70% of the column; 48% on a phone. */}
             <div className="w-[48%] md:w-[70%]">
-              <HalationLogo scale={1} style={{ width: '100%', height: 'auto' }} />
+              {/* The wordmark, and its heat under the cursor (owner, 2026-12-11).
+                  The logo alone, as it was until then:
+                  <HalationLogo scale={1} style={{ width: '100%', height: 'auto' }} /> */}
+              <ThermalLogo />
             </div>
           </motion.div>
 

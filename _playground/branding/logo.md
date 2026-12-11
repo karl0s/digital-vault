@@ -245,7 +245,9 @@ If effect magnitudes increase significantly beyond current defaults, these may n
 ## Live Site Integration — Implemented
 
 **File:** `components/logos/HalationLogo.tsx`
-**Used in:** `components/HeroSearch.tsx` only — the Browse masthead. Nothing else renders the
+**Used in:** `components/logos/ThermalLogo.tsx`, which `components/HeroSearch.tsx` renders — the
+Browse masthead. Since 2026-12-11 the masthead shows the logo through that wrapper, which adds
+the hover (*Thermal Blur Hover* below) and changes nothing at rest. Nothing else renders the
 wordmark: `TopNav` and the sidebar carry no brand by design (see the comments in both files).
 **Font:** Archivo 700 is **self-hosted** — `public/fonts/archivo-700-latin*.woff2`, declared by
 `@font-face` in `index.html` (`font-display: swap`; see `public/fonts/README.md`). It is not
@@ -268,10 +270,10 @@ Only the CSS-space global blur needs explicit scaling: `D.globalBlur * scale`.
 **Opacity fade** — SVG renders at `opacity: 0` until `document.fonts.ready` resolves + character
 positions are measured, then fades to `opacity: 1` over 0.15s. Imperceptible once Archivo is cached.
 
-### Usage in HeroSearch (the Browse masthead)
+### Usage in the Browse masthead (by `ThermalLogo`, in a 70%-wide box in `HeroSearch`)
 ```tsx
-<HalationLogo scale={1} style={{ width: '70%', height: 'auto' }} />
-// width:'70%' overrides the fixed CSS width from scale
+<HalationLogo scale={1} style={{ width: '100%', height: 'auto' }} />
+// width:'100%' overrides the fixed CSS width from scale
 // height:'auto' derives from viewBox aspect ratio (1060:300)
 // Wrapped in motion.div for entry fade+slide animation
 // Container is max-w-5xl — logo fills 70% of that
@@ -284,7 +286,8 @@ Before the Browse redesign (live 2026-10-05) `TopNav` also rendered it at `scale
 duplicate chrome.
 
 ### Swapping logos in future
-All logo variants live in `components/logos/`. To swap: change the import in `HeroSearch.tsx`.
+All logo variants live in `components/logos/`. To swap: change the import in `HeroSearch.tsx`
+(to drop only the hover, see *Thermal Blur Hover* → Files).
 No other files need touching, except the favicon below if the V changes.
 
 ### Favicon — the wordmark's V (2026-11-06)
@@ -305,6 +308,104 @@ rendered by headless Chromium, so they match what a browser draws from the SVG.
 
 ---
 
+## Thermal Blur Hover (v6) — live since 2026-12-11
+
+A hover treatment for the wordmark, after the tutorial "Blur Displacement Tutorial | Thermal Blur
+Text Animation in After Effects". At rest the page shows the logo unchanged. Under the cursor the
+letters melt: white-hot cores, then cream, yellow, orange, red and a blue halo, with edges that
+sway like flame and film grain in the colours. The heat trails the cursor and cools behind it.
+The owner set the numbers by eye on the playground page and asked for it on the site the same day.
+
+### Files
+
+| File | What it is |
+|---|---|
+| `components/logos/HalationLogo.tsx` | The logo. **Unchanged** by any of this, and still what is on the page at rest |
+| `components/logos/ThermalLogo.tsx` | What `HeroSearch` renders: `HalationLogo` with a canvas laid over it. Decides whether the hover runs at all, and fetches the engine when the browser is idle |
+| `components/logos/thermalEngine.ts` | Everything else: the shaders, the pictures they sample, the pointer and the frame loop. `THERMAL_DEFAULTS` holds the site's numbers. Its own chunk (7.7 KB gzipped), never in the first load |
+| `_playground/branding/v6-thermal-blur.tsx` | The tuning bench: renders the live `ThermalLogo` and hands it sliders. Any control can be set in the address (`?mode=intro&blur=20`) |
+
+**To go back to the logo with no hover:** in `components/HeroSearch.tsx`, render
+`<HalationLogo scale={1} style={{ width: '100%', height: 'auto' }} />` where `<ThermalLogo />` is
+(the line is kept there in a comment) and import it again. That is the page exactly as it was:
+the masthead's layout was measured the same to the hundredth of a pixel before and after, and the
+resting logo's pixels match the old site's. The two thermal files can stay or go.
+
+**To change the look:** `npm run dev`, open `/playground/branding/v6-thermal-blur`, move the
+sliders, copy the line of values under them into `THERMAL_DEFAULTS`.
+
+### Where the hover runs
+
+Only with a mouse (`hover: hover` and `pointer: fine`), never with the "reduce motion" setting,
+and only with WebGL2. Everywhere else — phones, tablets, a browser without WebGL2 — the page has
+`HalationLogo` and an empty, invisible canvas. The engine also checks its own picture of the logo
+against the word before it starts (`agreement`): a browser that draws the SVG image without its
+font or filters would make the swap from SVG to canvas jump, so there the hover never starts.
+The canvas draws only while warm (from the first movement over the logo until the heat has gone);
+at rest nothing runs.
+
+### The After Effects stack, and what stands in for each layer
+
+| Tutorial layer | Its settings | In `thermalEngine.ts` |
+|---|---|---|
+| Text | White on black | The word drawn on a 2D canvas at the letter positions read from the SVG |
+| Blur_Map | Black ellipse, box blur 125, scale 0 → 100% over 50 frames, `wiggle(1,30)` | A low-resolution heat buffer the cursor stamps into; it spreads a little and cools (`HEAT_FS`). The `intro` mode uses the tutorial's growing circle instead |
+| Camera Lens Blur | Radius 80, radius read from the blur map | Seven pre-blurred copies of the word (each half the size of the last); the shader mixes the two either side of the blur it needs (`lumAt`) |
+| Displacement Map ×2 | Fractal noise, +100 then −100 | The same two steps along the diagonal, from simplex noise that evolves in time (`fnoise`) |
+| Noise Alpha, Colorama | Squared random; 8 colours | Grain applied before the colour ramp, then the ramp (`ramp`) |
+| Glow ×2, Curves, Noise | Threshold 60%, radius 43, 0.4; 10% mono | Two wider blurs of the hot colours added back; a gamma; a last light grain |
+
+Colours, from the video's description, darkest to brightest: `#000000 #214F89 #4A8497 #E5504C
+#EF7E01 #F9BA3B #FDEBD1 #FFFFFF`.
+
+### The owner's values (2026-12-11)
+
+`blur: 24, radius: 38, feather: 99, cool: 0.8, disp: 14, noiseScale: 139, noiseContrast: 1.1,
+noiseSpeed: 0.49, drift: 0.41, glow: 0.45, grain: 0.22, gamma: 1.02`, heat following the cursor
+(`mode: 'cursor'`). A small, soft-edged heat that melts a letter or two deeply, in slow swells.
+The first draft's values, fitted to the video's frames, were wider and busier (`blur 16, radius
+120, feather 100, cool 0.9, disp 14, noiseScale 90, noiseContrast 1.5, noiseSpeed 0.28, drift 0.5,
+glow 1, grain 0.14, gamma 1.12`).
+
+### Key decisions
+
+- **`HalationLogo` is wrapped, not edited.** `ThermalLogo` finds its SVG in the DOM and reads the
+  letters' positions, font size and soft-focus blur from it, so the logo file needs no hooks and
+  reverting is one line.
+- **Scale by stroke width, not by cap height.** The tutorial's letters have a 60 px stroke under an
+  80 px blur. The same ratio on Archivo 700's ~22-unit stroke gives a Gaussian sigma near 15 logo
+  units. Scaling by cap height (sigma 11) left the letters crisp with a thin outline.
+- **The two displacement passes almost cancel when the noise is smooth.** The net shift is
+  `d·(n(p) − n(p + d·n(p)))`, so it grows with the noise's contrast, not only with `d`. Smooth
+  low-contrast noise needed `d` so large that it tore the word; near-binary noise with fine octaves
+  shredded it. What works: one low octave, moderate contrast, `d` around 14.
+- **Ramp positions are fitted by eye**, `[0, .10, .22, .36, .52, .68, .84, 1]`, to the band widths
+  in the video's frames. The tutorial's Colorama wheel is not evenly spaced and its exact stops are
+  not published.
+- **The heat is composited over the rest logo, never swapped for it.** A crossfade left a visible
+  arc where the halation glow was cut at the heat's edge. The rest logo is rasterised once (SVG →
+  image with the font embedded → canvas) and stays underneath; it fades only where the letters are
+  well alight.
+- **Gaussian, not a lens disc.** The pyramid blur has soft tails where the tutorial's octagonal
+  iris has a harder shoulder. Close enough at this size; a true disc blur would cost many more
+  samples per pixel.
+- **The canvas hangs from a zero-height anchor**, sized by percentage margins. The SVG is an
+  inline element, so its wrapper is a few pixels taller than it (the line's descent); a canvas
+  sized against the wrapper's height would sit stretched.
+- **The playground declares Archivo again by its full path.** The page's `@font-face` rules use
+  relative URLs that do not resolve from `/playground/…`; the last rule for a family wins.
+- **Tailwind does not read `_playground/`**, so the page's own chrome is inline styles.
+
+### Measured (2026-12-11, headless Chromium on this Mac's GPU)
+
+- 61 frames a second while hovering, at the site's size on a 2× screen (canvas 1677×676).
+- Building the pictures takes about 100–120 ms, once, when the browser is idle after load (and
+  again after a resize). It is the one cost a mouse visitor pays without hovering.
+- The first load grows by about 0.5 KB gzipped (the wrapper); `npm run perf -- --quick` passes
+  as before (drawer open 32 ms at 1×, 157 ms at 4×; heap 17 MB).
+- **Not tested:** Safari and Firefox (Chromium only), and any real phone or tablet (where the
+  hover does not start).
+
 ## Versions
 
 | File | Description |
@@ -313,4 +414,5 @@ rendered by headless Chromium, so they match what a browser draws from the SVG.
 | `v2-halation-svg.tsx` | Global SVG filter on whole word, single filter, live controls |
 | `v3-halation-per-letter.tsx` | Per-letter radial aberration, symmetric Gaussian letterform blur |
 | `v4-halation-per-letter.tsx` | Added one-sided vertical smear (feGaussianBlur+feOffset), horizontal taper blur, global CSS blur, irrad opacity |
-| `v5-halation-per-letter.tsx` | **Current best** — v4 with tuned defaults, horizontal blur vertical ratio raised to 0.6 for soft top/bottom edges |
+| `v5-halation-per-letter.tsx` | **Live (the logo at rest)** — v4 with tuned defaults, horizontal blur vertical ratio raised to 0.6 for soft top/bottom edges |
+| `v6-thermal-blur.tsx` | **Live (hover)** — tuning bench for `components/logos/ThermalLogo.tsx`: the logo at rest; under the cursor the letters melt into a heat-map (WebGL). See *Thermal Blur Hover* |

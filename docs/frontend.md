@@ -384,7 +384,11 @@ fields too. The keyboard's Search key closes the keyboard on a touch screen (`po
 `handleSearchSubmit`), never on desktop, where the field keeps focus.
 
 ### Masthead (HeroSearch)
-Wordmark (`HalationLogo`) and one line that is both the tagline and what the site is (F16;
+Wordmark (`ThermalLogo`: `HalationLogo`, and since 2026-12-11 a hover — the letters under the
+cursor melt into a heat-map, drawn on a WebGL canvas laid over the SVG; mouse only, not with
+"reduce motion", its code a separate chunk fetched when the browser is idle; at rest the page is
+`HalationLogo` exactly as before, and going back is one line in `HeroSearch`; notes in
+`_playground/branding/logo.md`) and one line that is both the tagline and what the site is (F16;
 owner, 2026-10-18): "1,213 live shows worth reliving.", in the tagline's spaced capitals, counted
 from the shows by App (`collectionSummary`) so it never goes stale. It fades in once the data has
 loaded; until then it holds its place unseen. The one place the brand appears. Always mounted,

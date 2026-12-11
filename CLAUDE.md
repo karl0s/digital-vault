@@ -25,7 +25,7 @@ components/             ← cards, grids, ShowList (the list layout), ShowDrawer
   CloseButton.tsx       ← shared close button — use this for ALL close buttons
   shell/                ← AppShell, MobileTabBar (no sidebar or top bar since 2026-10-13)
   filters/              ← FilterBar, FilterSheet (phones), FacetPopover, MoreFiltersPopover, YearRangePopover, YearHistogram
-  logos/                ← HalationLogo (the wordmark)
+  logos/                ← HalationLogo (the wordmark), ThermalLogo + thermalEngine (its hover: letters melt under the cursor; _playground/branding/logo.md)
 src/
   hooks/                ← useShows (data + getNotes + getImageUrl), useBrowseResults, useSearchEngine, useDebounce, useSwipePager (the image viewer's swipe)
   store/filters.ts      ← zustand filter store, synced to the URL
