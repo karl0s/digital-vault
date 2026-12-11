@@ -20,6 +20,8 @@ one JSON file.
 - **List and export:** results switch to a dense list and download as a spreadsheet (CSV).
 - **Share:** every show has a link of its own that previews it when pasted.
 - **Badges:** recent additions are marked New, and copies not for trade NFT.
+- **The wordmark** melts into a heat-map under the cursor (mouse only; the logo itself is
+  unchanged).
 - **On a phone:** shows come two to a row, every filter is in one sheet, the A–Z list has a letter
   index, a show's stills swipe, and Back steps through searches and artists.
 
@@ -75,7 +77,8 @@ Measured on 2026-12-11, on a first visit with an empty cache:
 - **Slow phone** (fast 4G, processor slowed four times): the page paints in 0.85 s and the largest
   still in 3.2 s.
 - **Weight:** 178 KB of JavaScript, 405 KB of show data and 86 KB of fonts (gzipped), then about
-  35 KB a card. The landing page is 1.1 MB on a phone and 1.5 MB on a laptop.
+  35 KB a card. The landing page is 1.1 MB on a phone and 1.5 MB on a laptop. The wordmark's
+  hover is 8 KB more, fetched once the page is idle and only where there is a mouse.
 
 `npm run perf` re-measures the drawer and the scroll and fails on a regression; the rules that
 keep it this way are in `CLAUDE.md` (Front-end performance).

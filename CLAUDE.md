@@ -683,6 +683,12 @@ check:perf` (part of `npm run check`) enforces every rule not marked (unchecked)
 - **No `content-visibility` on cards** (unchecked) — rejected three ways: on the button it clips
   the hover zoom and shadow; on the image it delays lazy loading so cards scroll in blank; on the
   overlays it made fast scrolling choppier.
+- **The wordmark's hover stays out of the first load** (unchecked). `ThermalLogo` imports
+  `thermalEngine` with a dynamic `import()` when the browser is idle, and only with a mouse and
+  without "reduce motion": 8 KB gzipped that a phone never fetches. Keep the import dynamic, and
+  keep `THERMAL_DEFAULTS` out of `ThermalLogo.tsx` (a static import of the engine puts its shaders
+  in the main bundle). Its canvas draws only while the cursor is on the logo or the heat is still
+  cooling; building its pictures costs ~100–120 ms once, at idle (2026-12-11).
 - **No preload of the show data, and the search index stays in the first render** (unchecked) —
   both tried on 2026-12-11 and rejected on the numbers (phone profile: 390 px, fast 4G, 4x CPU;
   medians of 3, twice over). `<link rel="preload" as="fetch">` for `shows-lite.json` and the
@@ -710,7 +716,8 @@ by 0.6–0.7 s, largest paint 1.2–1.9 s (the stills fade in). Phone profile as
 0.85 s, largest paint 3.2 s on the landing and 4.4 s with all 1,277 cards. A first visit downloads
 178 KB of JavaScript, 12 KB of CSS, 405 KB of data (the list 198, notes 173, manifest 34; all
 gzipped) and 86 KB of fonts, then ~35 KB a card: 1.1 MB on a phone's landing, 1.5 MB on a
-laptop's. GitHub Pages caches everything for ten minutes and no longer; that is not ours to set.
+laptop's (a mouse adds the wordmark's hover, 8 KB, at idle). GitHub Pages caches everything for
+ten minutes and no longer; that is not ours to set.
 One shift is left, its cause not traced: on a link straight to results, the results block moves
 up ~280 px once as the data arrives (layout shift 0.14 on a laptop, under 0.06 on a phone).
 
